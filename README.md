@@ -14,7 +14,8 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 - Business Builder: Unit Economics, Break-even und Validierungs-Gates
 - Marketing Engine: Funnel-, CPA- und ROAS-Kennzahlen
 - Finance & Analytics: Ergebnis, Bruttomarge und Cash-Runway
-- PostgreSQL/Prisma-Persistenzschema und lesende API-Grundlage
+- PostgreSQL/Prisma-Persistenzschema sowie Produkt-, Aufgaben- und Meilenstein-APIs
+- Geschützte Schreibzugriffe mit serverseitigem Admin-Token und Eingabevalidierung
 - GitHub Actions Quality Gate (Tests, TypeScript, Production Build)
 
 ## Start lokal
@@ -32,7 +33,7 @@ npm run dev
 4. Portfolio-Grunddaten anlegen: `npm run db:seed`.
 5. Entwicklungsserver starten: `npm run dev`.
 
-Die API stellt lesende Endpunkte unter `/api/products` und `/api/tasks` bereit. Aufgaben können über `POST /api/tasks` mit `Authorization: Bearer <VEKTOR_ADMIN_TOKEN>` angelegt werden. Schreibzugriff bleibt deaktiviert, solange `VEKTOR_ADMIN_TOKEN` serverseitig nicht gesetzt ist. Der Token gehört ausschließlich in die Hosting-Umgebungsvariablen, niemals in den Browser oder ins Repository. Ohne gültige `DATABASE_URL` antworten sie mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Schreibende API-Endpunkte werden erst zusammen mit Authentifizierung und Zugriffsschutz aktiviert. Niemals echte Zugangsdaten in Git committen.
+Die API stellt lesende Endpunkte unter `/api/products`, `/api/tasks` und `/api/milestones` bereit. Aufgaben können über `POST /api/tasks`, Roadmap-Meilensteine über `POST /api/milestones` mit `Authorization: Bearer <VEKTOR_ADMIN_TOKEN>` angelegt werden. Meilensteine akzeptieren `productId`, `title`, optional `description` und ein optionales Fälligkeitsdatum im Format `YYYY-MM-DD`. Schreibzugriffe bleiben deaktiviert, solange `VEKTOR_ADMIN_TOKEN` serverseitig nicht gesetzt ist. Der Token gehört ausschließlich in die Hosting-Umgebungsvariablen, niemals in den Browser oder ins Repository. Ohne gültige `DATABASE_URL` antworten die Datenbank-Endpunkte mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Niemals echte Zugangsdaten in Git committen.
 
 ## Qualität prüfen
 
