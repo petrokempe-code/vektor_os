@@ -64,7 +64,10 @@ export function validateMilestoneInput(value) {
     const day = Number(parts[2]);
     const validDate = parts.length === 3 &&
       parts[0].length === 4 && parts[1].length === 2 && parts[2].length === 2 &&
-      parts.every(part => /^\\d+$/.test(part)) &&
+      parts.every((part, index) => {
+        const expectedLength = index === 0 ? 4 : 2;
+        return part.length === expectedLength && [...part].every(char => char >= "0" && char <= "9");
+      }) &&
       Number.isInteger(year) && month >= 1 && month <= 12 &&
       day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
     if (!validDate) errors.push("dueDate muss ein gültiges Datum im Format YYYY-MM-DD oder null sein.");
