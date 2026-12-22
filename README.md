@@ -32,7 +32,7 @@ npm run dev
 4. Portfolio-Grunddaten anlegen: `npm run db:seed`.
 5. Entwicklungsserver starten: `npm run dev`.
 
-Die API stellt lesende Endpunkte unter `/api/products` und `/api/tasks` bereit. Ohne gültige `DATABASE_URL` antworten sie mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Schreibende API-Endpunkte werden erst zusammen mit Authentifizierung und Zugriffsschutz aktiviert. Niemals echte Zugangsdaten in Git committen.
+Die API stellt lesende Endpunkte unter `/api/products` und `/api/tasks` bereit. Aufgaben können über `POST /api/tasks` mit `Authorization: Bearer <VEKTOR_ADMIN_TOKEN>` angelegt werden. Schreibzugriff bleibt deaktiviert, solange `VEKTOR_ADMIN_TOKEN` serverseitig nicht gesetzt ist. Der Token gehört ausschließlich in die Hosting-Umgebungsvariablen, niemals in den Browser oder ins Repository. Ohne gültige `DATABASE_URL` antworten sie mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Schreibende API-Endpunkte werden erst zusammen mit Authentifizierung und Zugriffsschutz aktiviert. Niemals echte Zugangsdaten in Git committen.
 
 ## Qualität prüfen
 
