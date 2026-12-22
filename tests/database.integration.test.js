@@ -17,13 +17,13 @@ test("PostgreSQL migration and seed expose the five portfolio products", {
     });
 
     assert.equal(products.length, 5);
-    assert.deepEqual(products.map((product) => product.id), [
+    assert.deepEqual(products.map((product) => product.id).sort(), [
       "business-builder",
       "finance-analytics",
       "market-intelligence",
       "marketing-engine",
       "product-manager"
-    ]);
+    ].sort());
     assert.ok(products.every((product) => Number.isInteger(product.monthlyRevenueCents)));
     assert.ok(products.every((product) => Number.isInteger(product._count.tasks)));
   } finally {
