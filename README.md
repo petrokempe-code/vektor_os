@@ -32,10 +32,11 @@ Voraussetzungen: Node.js 20.9 oder neuer (empfohlen Node.js 22) und eine Postgre
 
 1. PostgreSQL-Datenbank bereitstellen.
 2. `.env.example` nach `.env` kopieren und `DATABASE_URL` lokal eintragen.
-3. Abhängigkeiten installieren: `npm install` (generiert den Prisma Client automatisch).
-4. Schema anwenden: `npm run db:push`.
-5. Portfolio-Grunddaten anlegen: `npm run db:seed`.
-6. Entwicklungsserver starten: `npm run dev`.
+3. Abhängigkeiten installieren: `npm install`.
+4. Prisma Client generieren: `npm run db:generate`.
+5. Schema anwenden: `npm run db:push`.
+6. Portfolio-Grunddaten anlegen: `npm run db:seed`.
+7. Entwicklungsserver starten: `npm run dev`.
 
 Prisma ORM 7 verwendet den PostgreSQL-Treiberadapter (`@prisma/adapter-pg`) und die CLI-Konfiguration in `prisma.config.ts`. Ohne konfigurierte Datenbank wird für die Client-Generierung nur eine lokale Platzhalter-URL verwendet; Datenbankzugriffe funktionieren erst mit einer echten `DATABASE_URL`.
 
