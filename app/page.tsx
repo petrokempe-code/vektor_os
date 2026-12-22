@@ -1,6 +1,7 @@
 import { products } from "../src/lib/products.js";
 import { summarizePortfolio } from "../src/lib/portfolio.js";
 import { rankBacklog } from "../src/lib/product-manager.js";
+import MilestoneBoard from "./milestone-board";
 
 const summary = summarizePortfolio(products);
 
@@ -68,6 +69,8 @@ export default function Home() {
             {backlog.map((item, index) => <div className="backlog-row" key={item.id}><span className="backlog-rank">{String(index + 1).padStart(2, "0")}</span><div className="backlog-task"><b>{item.title}</b><small>Impact {item.impact}/10 · Sicherheit {item.confidence}/10 · Aufwand {item.effort}</small></div><strong className="ice-score">{item.score.toFixed(1)}<small>ICE</small></strong><span className={`task-status task-${item.status}`}>{item.status === "doing" ? "IN ARBEIT" : item.status === "done" ? "ERLEDIGT" : "OFFEN"}</span></div>)}
           </div>
         </section>
+
+        <MilestoneBoard />
 
         <section className="roadmap" id="roadmap"><div><span className="eyebrow">NÄCHSTE SCHRITTE</span><h2>Entwicklungs-Roadmap</h2></div><ol><li className="done"><span>01</span><div><b>Repository & Grundstruktur</b><small>GitHub-Projekt und Dashboard-Basis</small></div><label>ANGELEGT</label></li><li className="done"><span>02</span><div><b>Product Manager AI</b><small>ICE-Priorisierung und Backlog-Logik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="done"><span>03</span><div><b>Vier weitere Fachmodule</b><small>Market Intelligence, Business Builder, Marketing und Finance – Kernlogik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="current"><span>04</span><div><b>Geschützte Datenverwaltung</b><small>PostgreSQL-Anbindung, Admin-Token und produktive Bereitstellung</small></div><label>IN ARBEIT</label></li></ol></section>
         <footer>VEKTOR OS <span>·</span> BUILD 0.4.0 <span>·</span> MADE FOR EXECUTION</footer>
