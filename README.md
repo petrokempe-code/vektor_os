@@ -4,12 +4,17 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 
 ## Aktueller Stand
 
-**Release:** 0.3.0 — Persistence foundation
+**Release:** 0.4.0 — Portfolio module logic
 
 - Next.js App Router, React und TypeScript
 - Dashboard für fünf Portfolio-Module
 - Portfolio-Kennzahlen aus einer gemeinsamen Datenquelle
 - Verhaltenstests mit Node.js Test Runner
+- Market Intelligence: gewichteter Opportunity-Score für recherchierte Eingabedaten
+- Business Builder: Unit Economics, Break-even und Validierungs-Gates
+- Marketing Engine: Funnel-, CPA- und ROAS-Kennzahlen
+- Finance & Analytics: Ergebnis, Bruttomarge und Cash-Runway
+- PostgreSQL/Prisma-Persistenzschema und lesende API-Grundlage
 - GitHub Actions Quality Gate (Tests, TypeScript, Production Build)
 
 ## Start lokal
