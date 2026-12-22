@@ -7,7 +7,7 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 **Release:** 0.4.0 — Portfolio module logic
 
 - Next.js 16 App Router, React 19 und TypeScript
-- Prisma ORM 7 mit PostgreSQL-Treiberadapter
+- Prisma ORM 6.19.3 mit PostgreSQL
 - Dashboard für fünf Portfolio-Module
 - Portfolio-Kennzahlen aus einer gemeinsamen Datenquelle
 - Verhaltenstests mit Node.js Test Runner
@@ -38,7 +38,7 @@ Voraussetzungen: Node.js 20.9 oder neuer (empfohlen Node.js 22) und eine Postgre
 6. Portfolio-Grunddaten anlegen: `npm run db:seed`.
 7. Entwicklungsserver starten: `npm run dev`.
 
-Prisma ORM 7 verwendet den PostgreSQL-Treiberadapter (`@prisma/adapter-pg`) und die CLI-Konfiguration in `prisma.config.ts`. Ohne konfigurierte Datenbank wird für die Client-Generierung nur eine lokale Platzhalter-URL verwendet; Datenbankzugriffe funktionieren erst mit einer echten `DATABASE_URL`.
+Prisma ORM 6.19.3 nutzt den integrierten PostgreSQL-Client. Die Client-Generierung benötigt keine aktive Datenbankverbindung; Schemaänderungen und Seed-Daten benötigen eine echte `DATABASE_URL`.
 
 Die API stellt lesende Endpunkte unter `/api/products`, `/api/tasks` und `/api/milestones` bereit. Aufgaben können über `POST /api/tasks`, Roadmap-Meilensteine über `POST /api/milestones` mit `Authorization: Bearer <VEKTOR_ADMIN_TOKEN>` angelegt werden. Meilensteine akzeptieren `productId`, `title`, optional `description` und ein optionales Fälligkeitsdatum im Format `YYYY-MM-DD`. Schreibzugriffe bleiben deaktiviert, solange `VEKTOR_ADMIN_TOKEN` serverseitig nicht gesetzt ist. Der Token gehört ausschließlich in die Hosting-Umgebungsvariablen, niemals in den Browser oder ins Repository. Ohne gültige `DATABASE_URL` antworten die Datenbank-Endpunkte mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Niemals echte Zugangsdaten in Git committen.
 
