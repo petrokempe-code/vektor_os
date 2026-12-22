@@ -8,7 +8,7 @@ const globalForPrisma = globalThis as unknown as {
 const adapter = new PrismaPg({
   connectionString:
     process.env.DATABASE_URL ??
-    "postgresql://vektor:vektor@localhost:5432/vektor_os?schema=public",
+    "postgresql://unconfigured.invalid:5432/vektor_os?schema=public",
 });
 
 export const prisma =
