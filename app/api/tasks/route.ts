@@ -34,8 +34,8 @@ export async function POST(request: Request) {
   }
 
   const validation = validateTaskInput(body);
-  if (!validation.ok) {
-    return NextResponse.json({ error: "Ungültige Aufgabendaten.", details: validation.errors }, { status: 400 });
+  if (!validation.ok || !validation.data) {
+    return NextResponse.json({ error: "Ungültige Aufgabendaten.", details: validation.errors ?? ["Validierung fehlgeschlagen."] }, { status: 400 });
   }
   const input = validation.data;
 
