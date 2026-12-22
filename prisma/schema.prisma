@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductStatus {
+  active
+  planned
+  paused
+}
+
+enum TaskStatus {
+  todo
+  doing
+  done
+}
+
+model Product {
+  id                  String              @id
+  name                String
+  description         String              @default("")
+  status              ProductStatus       @default(planned)
+  monthlyRevenueCents Int                 @default(0)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  tasks               BacklogTask[]
+  milestones          RoadmapMilestone[]
+  @@index([status])
+}
+
+model BacklogTask {
+  id          String     @id @default(cuid())
+  productId   String
+  title       String
+  description String     @default("")
+  impact      Int
+  confidence  Int
+  effort      Float
+  score       Float
+  status      TaskStatus @default(todo)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@index([productId, status])
+  @@index([score])
+}
+
+model RoadmapMilestone {
+  id          String   @id @default(cuid())
+  productId   String
+  title       String
+  description String   @default("")
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@index([productId, dueDate])
+}
