@@ -3,7 +3,7 @@ import { summarizePortfolio } from "../src/lib/portfolio.js";
 
 const summary = summarizePortfolio(products);
 
-const statusLabel = {
+const statusLabel: Record<string, string> = {
   active: "Aktiv",
   planned: "Geplant",
   paused: "Pausiert"
