@@ -1,7 +1,15 @@
 import { products } from "../src/lib/products.js";
 import { summarizePortfolio } from "../src/lib/portfolio.js";
+import { rankBacklog } from "../src/lib/product-manager.js";
 
 const summary = summarizePortfolio(products);
+
+const backlog = rankBacklog([
+  { id: "vision", title: "Produktvision und Zielkunden festlegen", impact: 10, confidence: 9, effort: 3, status: "todo" },
+  { id: "backlog", title: "Anforderungen und priorisiertes Backlog pflegen", impact: 9, confidence: 9, effort: 4, status: "todo" },
+  { id: "roadmap", title: "Release-Roadmap mit Meilensteinen erstellen", impact: 8, confidence: 8, effort: 4, status: "doing" },
+  { id: "metrics", title: "Produkt-KPIs und Feedback erfassen", impact: 8, confidence: 7, effort: 5, status: "todo" }
+]);
 
 const statusLabel: Record<string, string> = {
   active: "Aktiv",
@@ -17,6 +25,7 @@ export default function Home() {
         <div className="nav-label">WORKSPACE</div>
         <a className="nav-item selected" href="#overview">◫ <span>Übersicht</span></a>
         <a className="nav-item" href="#products">◇ <span>Produkte</span></a>
+        <a className="nav-item" href="#product-manager">◎ <span>Product Manager</span></a>
         <a className="nav-item" href="#roadmap">⌁ <span>Roadmap</span></a>
         <a className="nav-item" href="#metrics">▥ <span>Finanzen & KPIs</span></a>
         <div className="sidebar-bottom"><span className="online-dot" /> System bereit <small>Version 0.1.0</small></div>
@@ -48,8 +57,20 @@ export default function Home() {
           ))}
         </div>
 
+        <section className="pm-workspace" id="product-manager">
+          <div className="section-heading"><div><span className="eyebrow">PRODUCT MANAGER AI</span><h2>Produktsteuerung</h2></div><span className="muted">ICE-Priorisierung · Impact × Confidence ÷ Effort</span></div>
+          <div className="pm-overview">
+            <article><span className="eyebrow">PRODUKTVISION</span><h3>Ein Betriebssystem, das aus Ideen validierte und steuerbare digitale Produkte macht.</h3><p>Leitprinzip: erst Nutzerproblem und Nachfrage validieren, dann bauen, messen und iterieren.</p></article>
+            <article className="pm-focus"><span className="eyebrow">AKTUELLER FOKUS</span><strong>Product Manager AI</strong><p>Backlog strukturieren, Nutzen priorisieren und Umsetzung in überprüfbare Meilensteine zerlegen.</p><span className="focus-tag">SPRINT 01 · FOUNDATION</span></article>
+          </div>
+          <div className="backlog">
+            <div className="backlog-title"><div><span className="eyebrow">PRIORISIERTES BACKLOG</span><h3>Nächste Produktaufgaben</h3></div><span className="muted">{backlog.length} Aufgaben</span></div>
+            {backlog.map((item, index) => <div className="backlog-row" key={item.id}><span className="backlog-rank">{String(index + 1).padStart(2, "0")}</span><div className="backlog-task"><b>{item.title}</b><small>Impact {item.impact}/10 · Sicherheit {item.confidence}/10 · Aufwand {item.effort}</small></div><strong className="ice-score">{item.score.toFixed(1)}<small>ICE</small></strong><span className={`task-status task-${item.status}`}>{item.status === "doing" ? "IN ARBEIT" : item.status === "done" ? "ERLEDIGT" : "OFFEN"}</span></div>)}
+          </div>
+        </section>
+
         <section className="roadmap" id="roadmap"><div><span className="eyebrow">NÄCHSTE SCHRITTE</span><h2>Entwicklungs-Roadmap</h2></div><ol><li className="done"><span>01</span><div><b>Repository & Grundstruktur</b><small>GitHub-Projekt und Dashboard-Basis</small></div><label>ANGELEGT</label></li><li className="current"><span>02</span><div><b>Product Manager AI</b><small>Vision, Backlog, Roadmap und Aufgabensteuerung</small></div><label>ALS NÄCHSTES</label></li><li><span>03</span><div><b>Automatisierte Qualitätssicherung</b><small>Tests, TypeScript und CI-Workflows</small></div><label>GEPLANT</label></li></ol></section>
-        <footer>VEKTOR OS <span>·</span> BUILD 0.1.0 <span>·</span> MADE FOR EXECUTION</footer>
+        <footer>VEKTOR OS <span>·</span> BUILD 0.2.0 <span>·</span> MADE FOR EXECUTION</footer>
       </section>
     </main>
   );
