@@ -5,6 +5,8 @@ import { loadDashboardProducts } from "../src/lib/dashboard-data.js";
 import { prisma } from "../src/lib/db";
 import MilestoneBoard from "./milestone-board";
 
+export const dynamic = "force-dynamic";
+
 const backlog = rankBacklog([
   { id: "vision", title: "Produktvision und Zielkunden festlegen", impact: 10, confidence: 9, effort: 3, status: "todo" },
   { id: "backlog", title: "Anforderungen und priorisiertes Backlog pflegen", impact: 9, confidence: 9, effort: 4, status: "todo" },
