@@ -1,0 +1,24 @@
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+const products = [
+  { id: "product-manager", name: "Product Manager AI", status: "active", description: "Produktvision, Anforderungen, Roadmaps und Priorisierung." },
+  { id: "market-intelligence", name: "Market Intelligence", status: "planned", description: "Markt-, Wettbewerbs- und Chancenanalysen." },
+  { id: "business-builder", name: "Business Builder", status: "planned", description: "Geschäftsmodelle, Validierung und Umsetzung." },
+  { id: "marketing-engine", name: "Marketing Engine", status: "planned", description: "Kampagnen, Inhalte, Vertrieb und Automatisierung." },
+  { id: "finance-analytics", name: "Finance & Analytics", status: "planned", description: "Umsatz, Kosten, Liquidität und Kennzahlen." },
+];
+
+try {
+  for (const product of products) {
+    await prisma.product.upsert({
+      where: { id: product.id },
+      update: { name: product.name, description: product.description },
+      create: product,
+    });
+  }
+  console.log(`Seeded ${products.length} VEKTOR OS products.`);
+} finally {
+  await prisma.$disconnect();
+}
