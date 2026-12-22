@@ -42,8 +42,13 @@ Für GitHub:
 
 Der Migrationsworkflow prüft zuerst, ob `DATABASE_URL` vorhanden ist, und bricht andernfalls mit einer verständlichen Fehlermeldung ab. Ohne echte Datenbankverbindung sind Migrationen und persistente API-Zugriffe nicht verifiziert.
 
+## Produktivbereitstellung
+
+Die kostengünstige Startkonfiguration mit Netlify Free und Neon Free ist in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** beschrieben. Sie enthält die Schritte für Datenbank, GitHub-Secret, Hosting-Environment-Variablen und den abschließenden Healthcheck. Es wird kein kostenpflichtiger Tarif automatisch aktiviert.
+
 ## API
 
+- `GET /api/health` — PostgreSQL-Readiness-Check (HTTP 200 bei Verbindung, sonst 503)
 - `GET /api/products`
 - `GET /api/tasks`
 - `POST /api/tasks` — Bearer-Token erforderlich
