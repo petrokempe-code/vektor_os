@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "../../../src/lib/db";
 import { isAuthorizedAdmin } from "../../../src/lib/admin-auth";
 import { rankBacklog } from "../../../src/lib/product-manager";
+import { validateTaskInput } from "../../../src/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -32,19 +33,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ungültiges JSON." }, { status: 400 });
   }
 
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Ungültige Aufgabendaten." }, { status: 400 });
+  const validation = validateTaskInput(body);
+  if (!validation.ok) {
+    return NextResponse.json({ error: "Ungültige Aufgabendaten.", details: validation.errors }, { status: 400 });
   }
-  const input = body as Record<string, unknown>;
-  if (
-    typeof input.productId !== "string" || !input.productId.trim() ||
-    typeof input.title !== "string" || !input.title.trim() ||
-    !Number.isInteger(input.impact) || !Number.isInteger(input.confidence) ||
-    typeof input.effort !== "number" ||
-    !["todo", "doing", "done"].includes(String(input.status ?? "todo"))
-  ) {
-    return NextResponse.json({ error: "Pflichtfelder oder Datentypen sind ungültig." }, { status: 400 });
-  }
+  const input = validation.data;
 
   try {
     const ranked = rankBacklog([{
@@ -59,7 +52,7 @@ export async function POST(request: Request) {
       data: {
         productId: input.productId,
         title: input.title.trim(),
-        description: typeof input.description === "string" ? input.description.trim() : "",
+        description: input.description,
         impact: input.impact as number,
         confidence: input.confidence as number,
         effort: input.effort,
