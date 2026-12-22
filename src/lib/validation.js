@@ -58,10 +58,15 @@ export function validateMilestoneInput(value) {
     errors.push("description darf höchstens 4000 Zeichen enthalten.");
   }
   if (Object.prototype.hasOwnProperty.call(input, "dueDate") && input.dueDate !== null) {
-    const validDate = typeof input.dueDate === "string" &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(input.dueDate) &&
-      !Number.isNaN(Date.parse(input.dueDate)) &&
-      new Date(input.dueDate + "T00:00:00.000Z").toISOString().slice(0, 10) === input.dueDate;
+    const parts = typeof input.dueDate === "string" ? input.dueDate.split("-") : [];
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+    const validDate = parts.length === 3 &&
+      parts[0].length === 4 && parts[1].length === 2 && parts[2].length === 2 &&
+      parts.every(part => /^\\d+$/.test(part)) &&
+      Number.isInteger(year) && month >= 1 && month <= 12 &&
+      day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
     if (!validDate) errors.push("dueDate muss ein gültiges Datum im Format YYYY-MM-DD oder null sein.");
   }
   const allowed = new Set(["productId", "title", "description", "dueDate"]);
