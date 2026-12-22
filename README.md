@@ -4,7 +4,7 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 
 ## Aktueller Stand
 
-**Release:** 0.1.0 — Foundation
+**Release:** 0.3.0 — Persistence foundation
 
 - Next.js App Router, React und TypeScript
 - Dashboard für fünf Portfolio-Module
@@ -18,6 +18,16 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 npm install
 npm run dev
 ```
+
+## PostgreSQL einrichten
+
+1. PostgreSQL-Datenbank bereitstellen.
+2. `.env.example` nach `.env` kopieren und `DATABASE_URL` lokal eintragen.
+3. Schema anwenden und Prisma Client generieren: `npm run db:push`.
+4. Portfolio-Grunddaten anlegen: `npm run db:seed`.
+5. Entwicklungsserver starten: `npm run dev`.
+
+Die API stellt lesende Endpunkte unter `/api/products` und `/api/tasks` bereit. Ohne gültige `DATABASE_URL` antworten sie mit HTTP 503; das Dashboard verwendet bis zur Datenbankkonfiguration weiterhin seine lokalen Startdaten. Schreibende API-Endpunkte werden erst zusammen mit Authentifizierung und Zugriffsschutz aktiviert. Niemals echte Zugangsdaten in Git committen.
 
 ## Qualität prüfen
 
