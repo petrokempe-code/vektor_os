@@ -69,8 +69,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="roadmap" id="roadmap"><div><span className="eyebrow">NÄCHSTE SCHRITTE</span><h2>Entwicklungs-Roadmap</h2></div><ol><li className="done"><span>01</span><div><b>Repository & Grundstruktur</b><small>GitHub-Projekt und Dashboard-Basis</small></div><label>ANGELEGT</label></li><li className="current"><span>02</span><div><b>Product Manager AI</b><small>Vision, Backlog, Roadmap und Aufgabensteuerung</small></div><label>ALS NÄCHSTES</label></li><li><span>03</span><div><b>Automatisierte Qualitätssicherung</b><small>Tests, TypeScript und CI-Workflows</small></div><label>GEPLANT</label></li></ol></section>
-        <footer>VEKTOR OS <span>·</span> BUILD 0.2.0 <span>·</span> MADE FOR EXECUTION</footer>
+        <section className="roadmap" id="roadmap"><div><span className="eyebrow">NÄCHSTE SCHRITTE</span><h2>Entwicklungs-Roadmap</h2></div><ol><li className="done"><span>01</span><div><b>Repository & Grundstruktur</b><small>GitHub-Projekt und Dashboard-Basis</small></div><label>ANGELEGT</label></li><li className="done"><span>02</span><div><b>Product Manager AI</b><small>ICE-Priorisierung und Backlog-Logik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="done"><span>03</span><div><b>Vier weitere Fachmodule</b><small>Market Intelligence, Business Builder, Marketing und Finance – Kernlogik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="current"><span>04</span><div><b>Geschützte Datenverwaltung</b><small>PostgreSQL-Anbindung, Admin-Token und produktive Bereitstellung</small></div><label>IN ARBEIT</label></li></ol></section>
+        <footer>VEKTOR OS <span>·</span> BUILD 0.4.0 <span>·</span> MADE FOR EXECUTION</footer>
       </section>
     </main>
   );
