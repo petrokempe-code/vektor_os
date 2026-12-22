@@ -1,3 +1,4 @@
+/** @type {Array<{id:string, name:string, status:'active'|'planned'|'paused', monthlyRevenue:number, description:string}>} */
 export const products = [
   { id: "product-manager", name: "Product Manager AI", status: "active", monthlyRevenue: 0, description: "Produktvision, Anforderungen, Roadmaps und Priorisierung." },
   { id: "market-intelligence", name: "Market Intelligence", status: "planned", monthlyRevenue: 0, description: "Markt-, Wettbewerbs- und Chancenanalysen." },
