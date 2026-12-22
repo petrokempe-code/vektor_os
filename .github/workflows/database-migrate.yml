@@ -1,0 +1,41 @@
+name: Database Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Initial portfolio seed data (safe upserts)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify database secret exists
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::GitHub repository secret DATABASE_URL is missing."
+            exit 1
+          fi
+      - name: Install dependencies
+        run: npm install
+      - name: Generate Prisma Client
+        run: npm run db:generate
+      - name: Apply versioned migrations
+        run: npm run db:migrate:deploy
+      - name: Seed initial portfolio data
+        if: ${{ inputs.seed }}
+        run: npm run db:seed
