@@ -1,6 +1,12 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client";
 
-const prisma = new PrismaClient();
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL fehlt. Seed wurde nicht ausgeführt.");
+}
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 const products = [
   { id: "product-manager", name: "Product Manager AI", status: "active", description: "Produktvision, Anforderungen, Roadmaps und Priorisierung." },
@@ -9,10 +15,6 @@ const products = [
   { id: "marketing-engine", name: "Marketing Engine", status: "planned", description: "Kampagnen, Inhalte, Vertrieb und Automatisierung." },
   { id: "finance-analytics", name: "Finance & Analytics", status: "planned", description: "Umsatz, Kosten, Liquidität und Kennzahlen." },
 ];
-
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL fehlt. Seed wurde nicht ausgeführt.");
-}
 
 try {
   for (const product of products) {
