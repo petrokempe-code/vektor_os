@@ -17,17 +17,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Verify database secret exists
+          node-version-file: .nvmrc
+      - name: Verify database secrets exist
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "::error::GitHub repository secret DATABASE_URL is missing."
+            echo "::error::GitHub repository secret DATABASE_URL (pooled Neon URL) is missing."
+            exit 1
+          fi
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error::GitHub repository secret DIRECT_URL (direct, non-pooled Neon URL) is missing."
             exit 1
           fi
       - name: Install dependencies
