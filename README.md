@@ -18,32 +18,43 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 
 ## Lokal starten
 
-Voraussetzungen: Node.js 20.9 oder neuer (empfohlen Node.js 22) und eine PostgreSQL-Datenbank.
+Voraussetzungen: Node.js 22.20.0 (siehe `.nvmrc`) und eine PostgreSQL-Datenbank.
 
 ```bash
 npm install
 cp .env.example .env
-# DATABASE_URL und VEKTOR_ADMIN_TOKEN in .env lokal eintragen
+# DATABASE_URL (Runtime) und DIRECT_URL (Migrationen) lokal eintragen
+# VEKTOR_ADMIN_TOKEN als zufälligen geheimen Wert setzen
 npm run db:generate
 npm run db:migrate:deploy
 npm run db:seed
 npm run dev
 ```
 
+## Neon / PostgreSQL-Verbindung
+
+Für Neon werden zwei Verbindungszeichenfolgen verwendet:
+
+- `DATABASE_URL`: gepoolte Verbindung (Hostname enthält `-pooler`) für normale App-Abfragen.
+- `DIRECT_URL`: direkte, nicht gepoolte Verbindung für Prisma CLI und Migrationen.
+
+Beide URLs müssen auf dieselbe Neon-Datenbank, denselben Branch und dieselbe Rolle zeigen. SSL-Parameter von Neon beibehalten. Details: [docs/NEON_SETUP.md](docs/NEON_SETUP.md).
+
 ## Datenbankmigrationen
 
 Schemaänderungen werden unter `prisma/migrations/` versioniert. Für produktive Umgebungen wird `prisma migrate deploy` verwendet; `db:push` ist nur für lokale Experimente gedacht.
 
 Für GitHub:
-1. In den Repository-Einstellungen unter **Settings → Secrets and variables → Actions** ein Repository-Secret `DATABASE_URL` anlegen.
+1. In den Repository-Einstellungen unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets anlegen: `DATABASE_URL` (gepoolt) und `DIRECT_URL` (direkt).
 2. Unter **Actions → Database Migrations → Run workflow** den Migrationsworkflow manuell starten.
-3. Die optionale Seed-Checkbox nur bei der initialen Einrichtung aktivieren. Der Seed verwendet Upserts für die fünf Portfolio-Grundmodule.
+3. Die optionale Seed-Checkbox nur bei der initialen Einrichtung einer leeren Datenbank aktivieren. Der Seed verwendet Upserts für die fünf Portfolio-Grundmodule.
 4. `VEKTOR_ADMIN_TOKEN` separat als serverseitiges Secret beim späteren Hosting konfigurieren. Niemals als `NEXT_PUBLIC_*` Variable veröffentlichen.
 
-Der Migrationsworkflow prüft zuerst, ob `DATABASE_URL` vorhanden ist, und bricht andernfalls mit einer verständlichen Fehlermeldung ab. Ohne echte Datenbankverbindung sind Migrationen und persistente API-Zugriffe nicht verifiziert.
+Der Migrationsworkflow prüft zuerst, ob beide Datenbank-Secrets vorhanden sind. Ohne echte Neon-Verbindung sind Migrationen und persistente API-Zugriffe nicht verifiziert.
 
 ## API
 
+- `GET /api/health`
 - `GET /api/products`
 - `GET /api/tasks`
 - `POST /api/tasks` — Bearer-Token erforderlich
@@ -71,4 +82,4 @@ npm audit --audit-level=moderate
 
 ## Hinweis
 
-Die Startwerte sind keine echten Umsätze. Eine produktive Datenbank muss separat bereitgestellt und mit einem Secret verbunden werden. Es gibt noch keine produktive Zahlungsanbindung oder automatisierte Einnahmen.
+Die Startwerte sind keine echten Umsätze. Eine produktive Datenbank muss separat bereitgestellt und mit beiden Verbindungsvariablen verbunden werden. Es gibt noch keine produktive Zahlungsanbindung oder automatisierte Einnahmen.
