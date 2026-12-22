@@ -10,6 +10,22 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vektor
+          POSTGRES_PASSWORD: vektor
+          POSTGRES_DB: vektor_os
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vektor -d vektor_os"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://vektor:vektor@localhost:5432/vektor_os?schema=public
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,6 +37,10 @@ jobs:
         run: npm install
       - name: Generate Prisma Client
         run: npm run db:generate
+      - name: Apply database migrations
+        run: npm run db:migrate:deploy
+      - name: Seed test portfolio
+        run: npm run db:seed
       - name: Dependency security report
         run: |
           npm audit --json > npm-audit.json || true
