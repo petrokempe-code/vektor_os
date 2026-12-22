@@ -1,9 +1,11 @@
 import { products } from "../src/lib/products.js";
 import { summarizePortfolio } from "../src/lib/portfolio.js";
 import { rankBacklog } from "../src/lib/product-manager.js";
+import { loadDashboardProducts } from "../src/lib/dashboard-data.js";
+import { prisma } from "../src/lib/db";
 import MilestoneBoard from "./milestone-board";
 
-const summary = summarizePortfolio(products);
+export const dynamic = "force-dynamic";
 
 const backlog = rankBacklog([
   { id: "vision", title: "Produktvision und Zielkunden festlegen", impact: 10, confidence: 9, effort: 3, status: "todo" },
@@ -18,7 +20,17 @@ const statusLabel: Record<string, string> = {
   paused: "Pausiert"
 };
 
-export default function Home() {
+export default async function Home() {
+  const dashboard = await loadDashboardProducts({
+    fallbackProducts: products,
+    findMany: () => prisma.product.findMany({
+      orderBy: { createdAt: "asc" },
+      include: { _count: { select: { tasks: true, milestones: true } } }
+    })
+  });
+  const dashboardProducts = dashboard.products;
+  const summary = summarizePortfolio(dashboardProducts);
+
   return (
     <main className="shell">
       <aside className="sidebar">
@@ -33,29 +45,31 @@ export default function Home() {
       </aside>
 
       <section className="main-panel" id="overview">
-        <header className="topbar"><div><span className="eyebrow">VENTURE WORKSPACE</span><h1>Portfolio-Übersicht</h1></div><div className="top-status"><span className="online-dot" /> Alle Systeme vorbereitet</div></header>
+        <header className="topbar"><div><span className="eyebrow">VENTURE WORKSPACE</span><h1>Portfolio-Übersicht</h1></div><div className="top-status"><span className="online-dot" /> {dashboard.source === "database" ? "PostgreSQL verbunden" : "Lokale Vorschau"}</div></header>
+        {dashboard.error ? <p className="muted" role="status">{dashboard.error}</p> : null}
         <section className="welcome">
           <div><span className="eyebrow light">ZENTRALE STEUERUNG</span><h2>Ideen werden zu<br /><em>Unternehmen.</em></h2><p>Ein Arbeitsbereich für Strategie, Produktentwicklung und Wachstum.</p></div>
           <div className="welcome-symbol">V<span>OS</span></div>
         </section>
 
-        <div className="section-heading"><div><span className="eyebrow">LIVE-KENNZAHLEN</span><h2>Portfolio-Status</h2></div><span className="muted">Initialer Projektstand</span></div>
+        <div className="section-heading"><div><span className="eyebrow">PORTFOLIO-KENNZAHLEN</span><h2>Portfolio-Status</h2></div><span className="muted">{dashboard.source === "database" ? "Live aus PostgreSQL" : "Lokale Startdaten"}</span></div>
         <div className="metrics" id="metrics">
           <article className="metric-card"><span>Produkte gesamt</span><strong>{summary.totalProducts}</strong><small>Portfolio-Module angelegt</small></article>
           <article className="metric-card"><span>Aktive Module</span><strong>{summary.activeProducts}</strong><small>In der ersten Ausbaustufe</small></article>
           <article className="metric-card"><span>Geplant</span><strong>{summary.plannedProducts}</strong><small>Für kommende Releases</small></article>
-          <article className="metric-card"><span>Monatsumsatz</span><strong>€{summary.monthlyRevenue.toLocaleString("de-DE")}</strong><small>Wird später mit Zahlungsdaten verbunden</small></article>
+          <article className="metric-card"><span>Monatsumsatz</span><strong>€{summary.monthlyRevenue.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><small>{dashboard.source === "database" ? "Persistierte Produktumsätze" : "Noch keine echten Umsatzdaten"}</small></article>
         </div>
 
         <div className="section-heading product-heading" id="products"><div><span className="eyebrow">UNTERNEHMENSPORTFOLIO</span><h2>Deine fünf Geschäftsbereiche</h2></div><span className="muted">Hybridarchitektur · gemeinsame Infrastruktur</span></div>
         <div className="product-grid">
-          {products.map((product, index) => (
+          {dashboardProducts.map((product, index) => (
             <article className="product-card" key={product.id}>
-              <div className="product-top"><span className="product-number">0{index + 1}</span><span className={`status status-${product.status}`}>{statusLabel[product.status]}</span></div>
+              <div className="product-top"><span className="product-number">0{index + 1}</span><span className={`status status-${product.status}`}>{statusLabel[product.status] ?? product.status}</span></div>
               <h3>{product.name}</h3><p>{product.description}</p>
-              <div className="card-footer"><span>MODUL {String(index + 1).padStart(2, "0")}</span><span>→</span></div>
+              <div className="card-footer"><span>{dashboard.source === "database" ? `${product.taskCount ?? 0} AUFGABEN · ${product.milestoneCount ?? 0} MEILENSTEINE` : `MODUL ${String(index + 1).padStart(2, "0")}`}</span><span>→</span></div>
             </article>
           ))}
+          {dashboardProducts.length === 0 ? <p className="muted">Noch keine Produkte in PostgreSQL angelegt. Führe einmalig npm run db:seed aus.</p> : null}
         </div>
 
         <section className="pm-workspace" id="product-manager">
@@ -73,7 +87,7 @@ export default function Home() {
         <MilestoneBoard />
 
         <section className="roadmap" id="roadmap"><div><span className="eyebrow">NÄCHSTE SCHRITTE</span><h2>Entwicklungs-Roadmap</h2></div><ol><li className="done"><span>01</span><div><b>Repository & Grundstruktur</b><small>GitHub-Projekt und Dashboard-Basis</small></div><label>ANGELEGT</label></li><li className="done"><span>02</span><div><b>Product Manager AI</b><small>ICE-Priorisierung und Backlog-Logik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="done"><span>03</span><div><b>Vier weitere Fachmodule</b><small>Market Intelligence, Business Builder, Marketing und Finance – Kernlogik mit Tests</small></div><label>IMPLEMENTIERT</label></li><li className="current"><span>04</span><div><b>Geschützte Datenverwaltung</b><small>PostgreSQL-Anbindung, Admin-Token und produktive Bereitstellung</small></div><label>IN ARBEIT</label></li></ol></section>
-        <footer>VEKTOR OS <span>·</span> BUILD 0.4.0 <span>·</span> MADE FOR EXECUTION</footer>
+        <footer>VEKTOR OS <span>·</span> BUILD 0.5.0 <span>·</span> MADE FOR EXECUTION</footer>
       </section>
     </main>
   );

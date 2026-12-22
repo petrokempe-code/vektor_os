@@ -8,7 +8,7 @@ Venture Operating System — zentrale Steuerung für ein Portfolio aus fünf una
 
 - Next.js 16 App Router, React 19 und TypeScript
 - Prisma ORM 7.10.1 mit PostgreSQL-Treiberadapter
-- Dashboard für fünf Portfolio-Module
+- Dashboard für fünf Portfolio-Module mit dynamischer PostgreSQL-Datenquelle und klar gekennzeichnetem lokalen Fallback
 - Portfolio-Kennzahlen aus einer gemeinsamen Datenquelle
 - Verhaltenstests mit Node.js Test Runner
 - Market Intelligence: gewichteter Opportunity-Score für recherchierte Eingabedaten
