@@ -27,6 +27,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://vektor:vektor@localhost:5432/vektor_os?schema=public
       DIRECT_URL: postgresql://vektor:vektor@localhost:5432/vektor_os?schema=public
+      # Build-only placeholders; never used for a live Neon Auth deployment.
+      NEON_AUTH_BASE_URL: https://build-placeholder.neon.tech
+      NEON_AUTH_COOKIE_SECRET: build-only-placeholder-secret-32-characters-minimum
     steps:
       - name: Checkout
         uses: actions/checkout@v4
