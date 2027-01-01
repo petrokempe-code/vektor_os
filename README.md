@@ -52,6 +52,10 @@ Für GitHub:
 
 Der Migrationsworkflow prüft zuerst, ob beide Datenbank-Secrets vorhanden sind. Ohne echte Neon-Verbindung sind Migrationen und persistente API-Zugriffe nicht verifiziert.
 
+## Produktivbereitstellung
+
+Die kostenbewusste Startkonfiguration mit Netlify Free und Neon Free ist in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** beschrieben. Sie ergänzt die Neon-Konfiguration um Hosting, serverseitige Umgebungsvariablen und einen abschließenden Healthcheck. Es wird kein kostenpflichtiger Tarif automatisch aktiviert.
+
 ## API
 
 - `GET /api/health`

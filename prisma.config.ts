@@ -5,10 +5,10 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   datasource: {
     // Prisma CLI operations (especially migrations) must bypass Neon's pooler.
-    // Local development may use DATABASE_URL as a fallback.
+    // Fail closed when no database URL is configured.
     url:
       process.env.DIRECT_URL ??
       process.env.DATABASE_URL ??
-      "postgresql://vektor:vektor@localhost:5432/vektor_os?schema=public",
+      "postgresql://unconfigured.invalid:5432/vektor_os?schema=public",
   },
 });
