@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { isAuthorizedAdmin } from "../src/lib/admin-auth";
 import { products } from "../src/lib/products.js";
 import { summarizePortfolio } from "../src/lib/portfolio.js";
 import { rankBacklog } from "../src/lib/product-manager.js";
@@ -21,12 +24,28 @@ const statusLabel: Record<string, string> = {
 };
 
 export default async function Home() {
+  const tokenConfigured = Boolean(process.env.VEKTOR_ADMIN_TOKEN);
+  if (tokenConfigured) {
+    const cookieStore = await cookies();
+    const session = cookieStore.get("vektor_admin_session")?.value;
+    let authorized = false;
+    try {
+      authorized = Boolean(session) && isAuthorizedAdmin(`Bearer ${session ?? ""}`);
+    } catch {
+      authorized = false;
+    }
+    if (!authorized) redirect("/login");
+  }
+
   const dashboard = await loadDashboardProducts({
     fallbackProducts: products,
-    findMany: () => prisma.product.findMany({
+    findMany: () => {
+      if (!tokenConfigured) throw new Error("Admin-Token nicht konfiguriert; lokale Vorschau aktiv.");
+      return prisma.product.findMany({
       orderBy: { createdAt: "asc" },
       include: { _count: { select: { tasks: true, milestones: true } } }
-    })
+      });
+    }
   });
   const dashboardProducts = dashboard.products;
   const summary = summarizePortfolio(dashboardProducts);

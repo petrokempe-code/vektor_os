@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../src/lib/db";
-import { isAuthorizedAdmin } from "../../../src/lib/admin-auth";
+import { isAuthorizedAdminRequest } from "../../../src/lib/admin-auth";
 import { validateMilestoneInput } from "../../../src/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!isAuthorizedAdminRequest(request)) {
+    return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
+  }
   try {
     const milestones = await prisma.roadmapMilestone.findMany({
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
@@ -21,7 +24,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!isAuthorizedAdmin(request.headers.get("authorization") ?? undefined)) {
+  if (!isAuthorizedAdminRequest(request)) {
     return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
   }
 
