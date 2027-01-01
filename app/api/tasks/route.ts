@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../src/lib/db";
 import { isAuthorizedAdminRequest } from "../../../src/lib/admin-auth";
-import { isAuthorizedAdmin } from "../../../src/lib/admin-auth";
 import { rankBacklog } from "../../../src/lib/product-manager";
 import { validateTaskInput } from "../../../src/lib/validation";
 
