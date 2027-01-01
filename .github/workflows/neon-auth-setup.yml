@@ -1,0 +1,64 @@
+name: Neon Auth Setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Neon Auth auf dem production-Branch tatsächlich bereitstellen (Live-Änderung)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-auth-production
+  cancel-in-progress: false
+
+jobs:
+  neon-auth:
+    name: Plan / optional apply Neon Auth
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Neon CLI
+        run: npm install --global neon@latest
+
+      - name: Validate credentials and target
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY" || { echo "::error::Repository/environment secret NEON_API_KEY is missing."; exit 1; }
+          neon branches list --project-id wandering-sky-34531526 --output json >/dev/null
+
+      - name: Link production branch and preview configuration
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          neon init -y --project-id wandering-sky-34531526 --branch production --services postgres,auth --no-agent-setup
+          neon config plan
+
+      - name: Apply Neon Auth (only when explicitly selected)
+        if: inputs.apply == true
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          neon deploy
+          neon neon-auth status
+
+      - name: Cleanup generated local environment files
+        if: always()
+        run: |
+          rm -f .env .env.local .neon
