@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$NEON_API_KEY" || { echo "::error::Repository/environment secret NEON_API_KEY is missing."; exit 1; }
-          neon projects get wandering-sky-34531526 --output json >/dev/null
+          neon branches list --project-id wandering-sky-34531526 --output json >/dev/null
 
       - name: Link production branch and preview configuration
         env:
