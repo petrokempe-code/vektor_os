@@ -30,7 +30,7 @@ export default async function Home() {
     const session = cookieStore.get("vektor_admin_session")?.value;
     let authorized = false;
     try {
-      authorized = Boolean(session) && isAuthorizedAdmin(`Bearer ${decodeURIComponent(session ?? "")}`);
+      authorized = Boolean(session) && isAuthorizedAdmin(`Bearer ${session ?? ""}`);
     } catch {
       authorized = false;
     }
