@@ -1,65 +1,67 @@
 # Deployment: Netlify + Neon (kostenbewusster Start)
 
-Diese Anleitung setzt VEKTOR OS mit einem dauerhaft kostenlosen Start-Stack auf. Beide Anbieter haben harte Freikontingente; bei Überschreitung wird der Dienst pausiert, statt automatisch in einen kostenpflichtigen Tarif zu wechseln. Die aktuellen Anbieterbedingungen und Limits sind vor dem Start zu prüfen.
+Diese Anleitung beschreibt einen kostenbewussten Start-Stack. Free-Tarife haben Nutzungsgrenzen und Anbieterbedingungen, die sich ändern können. Prüfe vor dem Start die aktuellen Limits und Abrechnungsregeln. Es wird durch diese Anleitung kein kostenpflichtiger Tarif aktiviert.
 
 ## Zielarchitektur
 
-- **GitHub:** Quellcode und CI.
+- **GitHub:** Quellcode, CI und versionierte Datenbankmigrationen.
 - **Netlify Free:** Next.js-Hosting und automatische Deployments aus `main`.
 - **Neon Free:** verwaltetes PostgreSQL.
-- **Keine Railway-Ressourcen:** Das Railway-Testkonto ist abgelaufen; es wird kein bezahlter Railway-Tarif aktiviert.
+- **Keine Railway-Ressourcen:** Es wird kein kostenpflichtiger Railway-Tarif aktiviert.
 
 ## 1. Neon-Datenbank anlegen
 
 1. Öffne https://console.neon.tech/ und melde dich an.
 2. Erstelle ein Projekt namens `vektor-os-prod`.
-3. Wähle eine Region in der EU, sofern verfügbar.
-4. Öffne die Connect-Ansicht und kopiere die PostgreSQL-Verbindungszeichenfolge.
-5. Für den ersten Start verwende die direkte (nicht gepoolte) Verbindungszeichenfolge für Migrationen. Bewahre sie vertraulich auf.
+3. Wähle eine EU-Region, sofern verfügbar.
+4. Lege zwei Verbindungszeichenfolgen für dieselbe Datenbank, denselben Branch und dieselbe Rolle bereit:
+   - gepoolt für `DATABASE_URL` (App-Runtime)
+   - direkt, nicht gepoolt, für `DIRECT_URL` (Prisma CLI und Migrationen)
+5. Bewahre beide Verbindungszeichenfolgen vertraulich auf.
 
-Neon Free beinhaltet derzeit unter anderem 100 CU-Stunden pro Projekt/Monat, 1 GB PostgreSQL-Speicher pro Projekt und 5 GB ausgehenden Transfer pro Projekt/Monat. Nach Verbrauch des Compute- oder Transferkontingents wird Compute bis zum nächsten Abrechnungszeitraum pausiert; ein Upgrade ist nicht automatisch erforderlich. Prüfe die aktuellen Grenzen: https://neon.com/docs/introduction/plans
+Aktuelle Tarifgrenzen und Bedingungen: https://neon.com/docs/introduction/plans
 
-## 2. GitHub-Migrationssecret setzen
+## 2. GitHub-Migrationssecrets setzen
 
 Im Repository `petrokempe-code/vektor_os`:
 
 1. Öffne **Settings → Secrets and variables → Actions**.
-2. Lege das Repository-Secret `DATABASE_URL` an.
-3. Füge dort die direkte Neon-Verbindungszeichenfolge ein (nicht in einen Commit, Issue oder Chat).
+2. Lege die Repository-Secrets `DATABASE_URL` (gepoolt) und `DIRECT_URL` (direkt) an.
+3. Füge die Verbindungszeichenfolgen ausschließlich dort ein, nicht in Commits, Issues oder Chatnachrichten.
 4. Öffne **Actions → Database Migrations → Run workflow**.
-5. Starte den Workflow zunächst mit Seed = true, damit die fünf Portfolio-Grundmodule angelegt werden.
+5. Aktiviere Seed nur bei der initialen Einrichtung einer leeren Datenbank.
 
-Der Migrationsworkflow führt die versionierten SQL-Migrationen aus. Das Secret wird nur im GitHub-Actions-Lauf verwendet.
+Der Workflow führt versionierte Migrationen aus. Seed ist optional und verwendet Upserts für die fünf Portfolio-Grundmodule.
 
 ## 3. Netlify-Hosting verbinden
 
 1. Öffne https://app.netlify.com/ und melde dich an.
 2. Wähle **Add new project → Import an existing project → GitHub**.
 3. Verbinde das Repository `petrokempe-code/vektor_os` und den Branch `main`.
-4. Netlify erkennt Next.js automatisch. Verwende zunächst die erkannten Build-Einstellungen; Build-Befehl ist `npm run build`.
+4. Verwende zunächst die erkannten Next.js-Build-Einstellungen; Build-Befehl ist `npm run build`.
 5. Unter **Project configuration → Environment variables** setze:
-   - `DATABASE_URL`: PostgreSQL-Verbindungszeichenfolge für den App-Betrieb.
+   - `DATABASE_URL`: gepoolte PostgreSQL-Verbindungszeichenfolge.
    - `VEKTOR_ADMIN_TOKEN`: ein langes, zufällig erzeugtes Geheimnis (mindestens 32 zufällige Bytes).
 6. Speichere die Variablen und löse ein neues Deployment aus.
 
-Wenn Neon zusätzlich eine gepoolte Verbindungszeichenfolge anbietet, kann diese für `DATABASE_URL` im App-Hosting genutzt werden. Die direkte Verbindungszeichenfolge bleibt im GitHub-Secret für Migrationen. Für den ersten Betrieb mit sehr geringer Last kann zunächst dieselbe direkte URL verwendet werden; später sollte das Connection-Pooling separat verifiziert werden.
+`DIRECT_URL` wird für die Prisma CLI und Migrationen in GitHub Actions verwendet; es muss nicht als öffentliche oder clientseitige Variable bereitgestellt werden. Falls Hosting-seitige Migrationen später ausdrücklich eingerichtet werden, ist die direkte URL als serverseitiges Secret zu behandeln.
 
-Netlify Free unterstützt kommerzielle Projekte, hat jedoch ein hartes monatliches Kontingent von 300 Credits. Bei Erreichen des Limits werden Projekte bis zum nächsten Abrechnungszeitraum pausiert; der Free-Tarif löst keine automatische Nachberechnung aus. Next.js wird unterstützt. Aktuelle Details: https://www.netlify.com/pricing/ und https://docs.netlify.com/frameworks/next-js/overview/
+Aktuelle Netlify-Tarife und Framework-Unterstützung: https://www.netlify.com/pricing/ und https://docs.netlify.com/frameworks/next-js/overview/
 
 ## 4. Inbetriebnahme prüfen
 
-Nach dem ersten erfolgreichen Deployment:
+Nach dem Deployment:
 
 - Öffne die von Netlify erzeugte HTTPS-URL.
-- Rufe `/api/health` auf. Erwartet wird HTTP 200 mit `{"status":"ok","database":"connected"}`.
+- Rufe `/api/health` auf und prüfe den tatsächlichen Status der Datenbankverbindung.
 - Prüfe `/api/products`, `/api/tasks` und `/api/milestones`.
 - Prüfe, dass Schreibzugriffe ohne gültigen Bearer-Token abgewiesen werden.
-- Kontrolliere Netlify- und Neon-Nutzung, damit die kostenlosen Kontingente nicht unbemerkt ausgeschöpft werden.
+- Kontrolliere Netlify- und Neon-Nutzung regelmäßig.
 
 ## Sicherheitsregeln
 
 - Niemals echte Zugangsdaten in Git committen oder in Chatnachrichten senden.
-- `DATABASE_URL` und `VEKTOR_ADMIN_TOKEN` ausschließlich als serverseitige Secrets/Environment Variables setzen.
+- `DATABASE_URL`, `DIRECT_URL` und `VEKTOR_ADMIN_TOKEN` ausschließlich als serverseitige Secrets/Environment Variables setzen.
 - Keine dieser Variablen mit dem Präfix `NEXT_PUBLIC_` veröffentlichen.
-- Für Produktivdaten regelmäßige Exporte/Backups und Wiederherstellung testen. Der Free-Tarif ist kein Ersatz für ein geprüftes Backup- und Disaster-Recovery-Konzept.
-- Noch keine echten Kundendaten oder Zahlungen verarbeiten, bevor Authentifizierung, Datenschutz, Backup und Betriebsüberwachung vollständig geprüft wurden.
+- Für Produktivdaten regelmäßige Exporte/Backups und Wiederherstellung testen.
+- Keine echten Kundendaten oder Zahlungen verarbeiten, bevor Authentifizierung, Datenschutz, Backup und Betriebsüberwachung vollständig geprüft wurden.
