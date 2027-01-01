@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set("vektor_admin_session", encodeURIComponent(token), {
+  response.cookies.set("vektor_admin_session", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
